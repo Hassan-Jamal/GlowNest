@@ -11,18 +11,18 @@ export interface Product {
   description: string
   price: number
   image: string
-  category: "women" | "men" | "kids" | "accessories" | "skincare" | "makeup" | "haircare" | "fragrance"
+  category: "skincare" | "makeup" | "haircare" | "fragrance"
   collection: string
-  type: "dress" | "jacket" | "tshirt" | "handbag" | "suit" | "shoes" | "accessories"
+  type: "cleanser" | "serum" | "moisturizer" | "sunscreen" | "toner" | "mask" | "makeup" | "fragrance" | "haircare" | "accessory"
   in_stock: boolean
   sizes: string[]
   colors: string[]
   // SEO Fields
-  meta_title?: string
-  meta_description?: string
-  meta_keywords?: string
-  og_title?: string
-  og_description?: string
+  meta_title?: string | null
+  meta_description?: string | null
+  meta_keywords?: string | null
+  og_title?: string | null
+  og_description?: string | null
   created_at: string
   updated_at: string
 }
@@ -32,18 +32,18 @@ export interface CreateProductData {
   description: string
   price: number
   image: string
-  category: "women" | "men" | "kids" | "accessories" | "skincare" | "makeup" | "haircare" | "fragrance"
+  category: "skincare" | "makeup" | "haircare" | "fragrance"
   collection: string
-  type: "dress" | "jacket" | "tshirt" | "handbag" | "suit" | "shoes" | "accessories"
+  type: "cleanser" | "serum" | "moisturizer" | "sunscreen" | "toner" | "mask" | "makeup" | "fragrance" | "haircare" | "accessory"
   in_stock: boolean
   sizes: string[]
   colors: string[]
   // SEO Fields
-  meta_title?: string
-  meta_description?: string
-  meta_keywords?: string
-  og_title?: string
-  og_description?: string
+  meta_title?: string | null
+  meta_description?: string | null
+  meta_keywords?: string | null
+  og_title?: string | null
+  og_description?: string | null
 }
 
 export function useProducts() {

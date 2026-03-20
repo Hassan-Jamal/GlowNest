@@ -7,14 +7,14 @@ DROP CONSTRAINT IF EXISTS products_category_check;
 
 ALTER TABLE products 
 ADD CONSTRAINT products_category_check 
-CHECK (category IN ('women', 'men', 'kids', 'accessories', 'skincare', 'makeup', 'haircare', 'fragrance'));
+CHECK (category IN ('skincare', 'makeup', 'haircare', 'fragrance'));
 
 ALTER TABLE products 
 DROP CONSTRAINT IF EXISTS products_type_check;
 
 ALTER TABLE products 
 ADD CONSTRAINT products_type_check 
-CHECK (type IN ('dress', 'jacket', 'tshirt', 'handbag', 'suit', 'shoes', 'accessories'));
+CHECK (type IN ('cleanser', 'serum', 'moisturizer', 'sunscreen', 'toner', 'mask', 'makeup', 'fragrance', 'haircare', 'accessory'));
 
 -- Step 2: Update the collections table to support new types
 ALTER TABLE collections 

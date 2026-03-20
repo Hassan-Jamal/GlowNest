@@ -15,11 +15,11 @@ const productSchema = z.object({
   description: z.string().min(10, "Description must be at least 10 characters"),
   price: z.number().min(0, "Price must be a positive number"),
   image: z.string().min(1, "Add an image: enter a URL or upload from device"),
-  category: z.enum(["skincare", "makeup", "haircare", "fragrance", "accessories"], {
+  category: z.enum(["skincare", "makeup", "haircare", "fragrance"], {
     required_error: "Please select a category",
   }),
   collection: z.string().min(1, "Collection is required"),
-  type: z.enum(["dress", "jacket", "tshirt", "handbag", "suit", "shoes", "accessories"], {
+  type: z.enum(["cleanser", "serum", "moisturizer", "sunscreen", "toner", "mask", "makeup", "fragrance", "haircare", "accessory"], {
     required_error: "Please select a type",
   }),
   in_stock: z.boolean().default(true),
@@ -33,10 +33,26 @@ const productSchema = z.object({
   og_description: z.string().optional(),
 })
 
-type ProductForm = z.infer<typeof productSchema>
+type ProductForm = {
+  name: string
+  description: string
+  price: number
+  image: string
+  category: "skincare" | "makeup" | "haircare" | "fragrance"
+  collection: string
+  type: "cleanser" | "serum" | "moisturizer" | "sunscreen" | "toner" | "mask" | "makeup" | "fragrance" | "haircare" | "accessory"
+  in_stock: boolean
+  sizes: string[]
+  colors: string[]
+  meta_title?: string
+  meta_description?: string
+  meta_keywords?: string
+  og_title?: string
+  og_description?: string
+}
 
-const defaultSizes = ["XS", "S", "M", "L", "XL", "XXL", "One Size", "2Y", "4Y", "6Y", "8Y", "10Y", "6", "7", "8", "9", "10", "11"]
-const defaultColors = ["Black", "White", "Navy", "Red", "Blue", "Green", "Yellow", "Pink", "Brown", "Gray", "Tan", "Charcoal"]
+const defaultSizes = ["15ml", "30ml", "50ml", "100ml", "200ml", "250ml", "Single Use", "Travel Size"]
+const defaultColors = ["Clear", "Ivory", "Beige", "Warm Beige", "Honey", "Caramel", "Cocoa", "Black", "Brown", "Rose", "Coral"]
 
 const MAX_IMAGE_SIZE_MB = 2
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"]
@@ -65,13 +81,13 @@ export default function AddProduct() {
   })
 
   const { fields: sizeFields, append: appendSize, remove: removeSize } = useFieldArray({
-    control,
-    name: "sizes",
+    control: control as never,
+    name: "sizes" as never,
   })
 
   const { fields: colorFields, append: appendColor, remove: removeColor } = useFieldArray({
-    control,
-    name: "colors",
+    control: control as never,
+    name: "colors" as never,
   })
 
   const generateDescription = async () => {
@@ -404,7 +420,6 @@ export default function AddProduct() {
                 <option value="makeup">Makeup</option>
                 <option value="haircare">Haircare</option>
                 <option value="fragrance">Fragrance</option>
-                <option value="accessories">Accessories</option>
               </select>
               {errors.category && (
                 <p className="mt-1 text-sm text-red-600">{errors.category.message}</p>
@@ -420,13 +435,16 @@ export default function AddProduct() {
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#D4AF37] focus:border-[#D4AF37] transition-colors"
               >
                 <option value="">Select type</option>
-                <option value="dress">Skincare</option>
-                <option value="jacket">Makeup</option>
-                <option value="tshirt">Haircare</option>
-                <option value="handbag">Fragrance</option>
-                <option value="suit">Accessories</option>
-                <option value="shoes">Body Care</option>
-                <option value="accessories">Accessories</option>
+                <option value="cleanser">Cleanser</option>
+                <option value="serum">Serum</option>
+                <option value="moisturizer">Moisturizer</option>
+                <option value="sunscreen">Sunscreen</option>
+                <option value="toner">Toner</option>
+                <option value="mask">Mask</option>
+                <option value="makeup">Makeup</option>
+                <option value="fragrance">Fragrance</option>
+                <option value="haircare">Haircare</option>
+                <option value="accessory">Beauty Accessory</option>
               </select>
               {errors.type && (
                 <p className="mt-1 text-sm text-red-600">{errors.type.message}</p>
@@ -436,13 +454,13 @@ export default function AddProduct() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Collection *
+              Collection / Range *
             </label>
             <input
               {...register("collection")}
               type="text"
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#D4AF37] focus:border-[#D4AF37] transition-colors"
-              placeholder="e.g. Skincare, Makeup, Fragrance"
+              placeholder="e.g. Hydration Essentials, Daily Glow, Summer Bloom"
             />
             {errors.collection && (
               <p className="mt-1 text-sm text-red-600">{errors.collection.message}</p>
@@ -464,7 +482,7 @@ export default function AddProduct() {
           {/* Sizes */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Available Sizes *
+              Available Sizes / Volume *
             </label>
             <div className="space-y-2">
               {sizeFields.map((field, index) => (
@@ -473,7 +491,7 @@ export default function AddProduct() {
                     {...register(`sizes.${index}`)}
                     type="text"
                     className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#D4AF37] focus:border-[#D4AF37] transition-colors"
-                    placeholder="Enter size"
+                    placeholder="e.g. 30ml, 50ml, Travel Size"
                   />
                   <button
                     type="button"
@@ -490,7 +508,7 @@ export default function AddProduct() {
                 className="flex items-center space-x-2 text-[#D4AF37] hover:text-[#B8962E] transition-colors"
               >
                 <Plus className="h-4 w-4" />
-                <span className="text-sm">Add Size</span>
+                <span className="text-sm">Add Volume Option</span>
               </button>
             </div>
             {errors.sizes && (
@@ -501,7 +519,7 @@ export default function AddProduct() {
           {/* Colors */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Available Colors *
+              Available Shades / Colors *
             </label>
             <div className="space-y-2">
               {colorFields.map((field, index) => (
@@ -510,7 +528,7 @@ export default function AddProduct() {
                     {...register(`colors.${index}`)}
                     type="text"
                     className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#D4AF37] focus:border-[#D4AF37] transition-colors"
-                    placeholder="Enter color"
+                    placeholder="e.g. Rose Nude, Warm Beige"
                   />
                   <button
                     type="button"

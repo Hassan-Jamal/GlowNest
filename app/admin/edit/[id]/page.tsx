@@ -10,16 +10,28 @@ import { ArrowLeft, Plus, X, Sparkles, Loader2, Search } from "lucide-react"
 import Link from "next/link"
 import { useProducts, Product, CreateProductData } from "@/hooks/useProducts"
 
+type BeautyType = "cleanser" | "serum" | "moisturizer" | "sunscreen" | "toner" | "mask" | "makeup" | "fragrance" | "haircare" | "accessory"
+
+const LEGACY_TYPE_MAP: Record<string, BeautyType> = {
+  dress: "cleanser",
+  jacket: "serum",
+  tshirt: "haircare",
+  handbag: "fragrance",
+  suit: "moisturizer",
+  shoes: "accessory",
+  accessories: "accessory",
+}
+
 const productSchema = z.object({
   name: z.string().min(1, "Product name is required"),
   description: z.string().min(10, "Description must be at least 10 characters"),
   price: z.number().min(0, "Price must be a positive number"),
   image: z.string().url("Please enter a valid image URL"),
-  category: z.enum(["women", "men", "kids", "accessories"], {
+  category: z.enum(["skincare", "makeup", "haircare", "fragrance"], {
     required_error: "Please select a category",
   }),
   collection: z.string().min(1, "Collection is required"),
-  type: z.enum(["dress", "jacket", "tshirt", "handbag", "suit", "shoes", "accessories"], {
+  type: z.enum(["cleanser", "serum", "moisturizer", "sunscreen", "toner", "mask", "makeup", "fragrance", "haircare", "accessory"], {
     required_error: "Please select a type",
   }),
   in_stock: z.boolean().default(true),
@@ -59,9 +71,9 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
       description: "",
       price: 0,
       image: "",
-      category: "women",
+      category: "skincare",
       collection: "",
-      type: "dress",
+      type: "cleanser",
       in_stock: true,
       sizes: [],
       colors: [],
@@ -72,10 +84,6 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
       og_description: "",
     },
   })
-
-  // Watch form values for debugging
-  const watchedValues = watch()
-  console.log('Form values changed:', watchedValues)
 
   const { fields: sizeFields, append: appendSize, remove: removeSize } = useFieldArray({
     control,
@@ -101,7 +109,7 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
           setProduct(result.data)
           // Use setTimeout to ensure the form is ready before resetting
           setTimeout(() => {
-            console.log('Resetting form with data:', result.data)
+            const normalizedType = LEGACY_TYPE_MAP[result.data.type] || result.data.type
             reset({
               name: result.data.name,
               description: result.data.description,
@@ -109,7 +117,7 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
               image: result.data.image,
               category: result.data.category,
               collection: result.data.collection,
-              type: result.data.type,
+              type: normalizedType,
               in_stock: result.data.in_stock,
               sizes: result.data.sizes || [],
               colors: result.data.colors || [],
@@ -319,8 +327,8 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Edit Product</h1>
-          <p className="text-gray-600">Update product information</p>
+          <h1 className="text-2xl font-bold text-gray-900">Edit Beauty Product</h1>
+          <p className="text-gray-600">Update beauty product information</p>
         </div>
       </div>
 
@@ -428,10 +436,10 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors"
               >
                 <option value="">Select category</option>
-                <option value="women">Women</option>
-                <option value="men">Men</option>
-                <option value="kids">Kids</option>
-                <option value="accessories">Accessories</option>
+                <option value="skincare">Skincare</option>
+                <option value="makeup">Makeup</option>
+                <option value="haircare">Haircare</option>
+                <option value="fragrance">Fragrance</option>
               </select>
               {errors.category && (
                 <p className="mt-1 text-sm text-red-600">{errors.category.message}</p>
@@ -440,20 +448,23 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Type *
+                Product Type *
               </label>
               <select
                 {...register("type")}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors"
               >
                 <option value="">Select type</option>
-                <option value="dress">Dress</option>
-                <option value="jacket">Jacket</option>
-                <option value="tshirt">T-Shirt</option>
-                <option value="handbag">Handbag</option>
-                <option value="suit">Suit</option>
-                <option value="shoes">Shoes</option>
-                <option value="accessories">Accessories</option>
+                <option value="cleanser">Cleanser</option>
+                <option value="serum">Serum</option>
+                <option value="moisturizer">Moisturizer</option>
+                <option value="sunscreen">Sunscreen</option>
+                <option value="toner">Toner</option>
+                <option value="mask">Mask</option>
+                <option value="makeup">Makeup</option>
+                <option value="fragrance">Fragrance</option>
+                <option value="haircare">Haircare</option>
+                <option value="accessory">Beauty Accessory</option>
               </select>
               {errors.type && (
                 <p className="mt-1 text-sm text-red-600">{errors.type.message}</p>
@@ -463,13 +474,13 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Collection *
+              Collection / Range *
             </label>
             <input
               {...register("collection")}
               type="text"
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors"
-              placeholder="Enter collection name"
+              placeholder="e.g. Hydration Essentials, Daily Glow, Summer Bloom"
             />
             {errors.collection && (
               <p className="mt-1 text-sm text-red-600">{errors.collection.message}</p>
@@ -491,7 +502,7 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
           {/* Sizes */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Available Sizes *
+              Available Sizes / Volume *
             </label>
             <div className="space-y-2">
               {sizeFields.map((field, index) => (
@@ -500,7 +511,7 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
                     {...register(`sizes.${index}`)}
                     type="text"
                     className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors"
-                    placeholder="Enter size"
+                    placeholder="e.g. 30ml, 50ml, Travel Size"
                   />
                   <button
                     type="button"
@@ -517,7 +528,7 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
                 className="flex items-center space-x-2 text-primary hover:text-primary/80 transition-colors"
               >
                 <Plus className="h-4 w-4" />
-                <span className="text-sm">Add Size</span>
+                <span className="text-sm">Add Volume Option</span>
               </button>
             </div>
             {errors.sizes && (
@@ -528,7 +539,7 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
           {/* Colors */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Available Colors *
+              Available Shades / Colors *
             </label>
             <div className="space-y-2">
               {colorFields.map((field, index) => (
@@ -537,7 +548,7 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
                     {...register(`colors.${index}`)}
                     type="text"
                     className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors"
-                    placeholder="Enter color"
+                    placeholder="e.g. Rose Nude, Warm Beige"
                   />
                   <button
                     type="button"
